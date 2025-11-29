@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CyberSOC Jobs India</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="logo">CyberSOC Jobs India</div>
+  <nav>
+    <a onclick="showPage('jobs')">Jobs</a>
+    <a onclick="showPage('dashboard')">Dashboard</a>
+    <a onclick="showPage('profile')">Profile</a>
+  </nav>
+</header>
+
+<section id="jobs" class="page">
+  <div class="search-bar">
+    <input id="q" placeholder="Search SOC jobs...">
+    <button id="searchBtn">Search</button>
+  </div>
+  <div id="jobsContainer"></div>
+</section>
+
+<section id="dashboard" class="page" style="display:none;">
+  <h2>Dashboard</h2>
+  <p>AI analysis and charts placeholder.</p>
+</section>
+
+<section id="profile" class="page" style="display:none;">
+  <h2>User Profile</h2>
+  <p>AI Resume scoring, saved jobs etc.</p>
+</section>
+
+<script>
+function showPage(p){
+  document.querySelectorAll('.page').forEach(e=>e.style.display='none');
+  document.getElementById(p).style.display='block';
+}
+
+async function loadJobs(){
+  return fetch('/api/jobs/list').then(r=>r.json());
+}
+
+function renderJobs(jobs){
+  const c=document.getElementById("jobsContainer");
+  c.innerHTML="";
+  jobs.forEach(j=>{
+    c.innerHTML+=`
+    <div class="job-card">
+      <h3>${j.title}</h3>
+      <p>${j.company} — ${j.location}</p>
+      <a href="${j.apply_url}" target="_blank">Apply</a>
+    </div>`;
+  });
+}
+
+(async()=>{
+  const jobs = await loadJobs();
+  renderJobs(jobs);
+  searchBtn.onclick=()=>renderJobs(jobs.filter(j=>j.title.toLowerCase().includes(q.value.toLowerCase())));
+})();
+</script>
+</body>
+</html>
